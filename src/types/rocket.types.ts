@@ -43,3 +43,28 @@ export interface RocketListResponse {
   results: Rocket[]
 }
 
+export type RocketSource = 'api' | 'local'
+
+export type LocalRocketId = `local-${string}`
+
+export type RocketId = number | LocalRocketId
+
+export interface LocalRocketInput {
+  full_name: string
+  description?: string | null
+  image_url?: string | null
+  launch_cost?: string | null
+  maiden_flight?: string | null
+  country_code?: string | null
+}
+
+export interface ApiRocketItem extends Rocket {
+  source: 'api'
+}
+
+export interface LocalRocket extends Omit<Rocket, 'id'> {
+  id: LocalRocketId
+  source: 'local'
+}
+
+export type CombinedRocket = ApiRocketItem | LocalRocket

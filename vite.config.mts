@@ -28,8 +28,8 @@ export default defineConfig({
       google: {
         families: [
           {
-            name: 'Roboto',
-            styles: 'wght@100;300;400;500;700;900',
+            name: 'Poppins',
+            styles: 'wght@300;400;500;600;700',
           },
         ],
       },

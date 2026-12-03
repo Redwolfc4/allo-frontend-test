@@ -7,7 +7,19 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AddRocketDialog: typeof import('./src/components/rockets/AddRocketDialog.vue')['default']
+    AppSkeleton: typeof import('./src/components/ui/AppSkeleton.vue')['default']
+    EmptyState: typeof import('./src/components/ui/EmptyState.vue')['default']
+    ErrorState: typeof import('./src/components/ui/ErrorState.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
+    LoadingState: typeof import('./src/components/ui/LoadingState.vue')['default']
+    RocketCard: typeof import('./src/components/rockets/RocketCard.vue')['default']
+    RocketDetail: typeof import('./src/components/rockets/RocketDetail.vue')['default']
+    RocketDetailMetadata: typeof import('./src/components/rockets/RocketDetailMetadata.vue')['default']
+    RocketDetailSkeleton: typeof import('./src/components/rockets/RocketDetailSkeleton.vue')['default']
+    RocketFilter: typeof import('./src/components/rockets/RocketFilter.vue')['default']
+    RocketImage: typeof import('./src/components/rockets/RocketImage.vue')['default']
+    RocketList: typeof import('./src/components/rockets/RocketList.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

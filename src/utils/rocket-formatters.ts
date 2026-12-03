@@ -1,47 +1,9 @@
 import type { CombinedRocket } from '../types/rocket.types'
 
-function normalizeText(value: string | null | undefined): string | null {
-  if (typeof value !== 'string') {
-    return null
-  }
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : null
-}
+type NullableText = string | null | undefined
+type NullableNumber = number | null | undefined
 
-export function getRocketDisplayName(rocket: Pick<CombinedRocket, 'full_name' | 'name'>): string {
-  return normalizeText(rocket.full_name) ?? normalizeText(rocket.name) ?? 'Unknown Rocket'
-}
-
-export function getRocketDisplayDescription(description: string | null | undefined): string {
-  return normalizeText(description) ?? 'Description is not available.'
-}
-
-export function getRocketImageUrl(imageUrl: string | null | undefined): string | null {
-  const normalized = normalizeText(imageUrl)
-  if (!normalized) {
-    return null
-  }
-
-  try {
-    const parsed = new URL(normalized)
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return normalized
-    }
-  } catch {
-    return null
-  }
-
-  return null
-}
-
-export function formatRocketCountLabel(count: number): string {
-  return `${count} ${count === 1 ? 'Rocket' : 'Rockets'}`
-}
-
-export function formatFilteredRocketCountLabel(filteredCount: number, totalCount: number): string {
-  const noun = totalCount === 1 ? 'rocket' : 'rockets'
-  return `Showing ${filteredCount} of ${totalCount} ${noun}`
-}
+const NOT_AVAILABLE_LABEL = 'Not available'
 
 const COUNTRY_NAME_MAP: Readonly<Record<string, string>> = {
   AUS: 'Australia',
@@ -76,21 +38,75 @@ const maidenFlightFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+function normalizeText(value: NullableText): string | null {
+  if (typeof value !== 'string') {
+    return null
+  }
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+function isValidNonNegativeNumber(value: NullableNumber): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+function normalizeHttpUrl(value: NullableText): string | null {
+  const normalized = normalizeText(value)
+  if (!normalized) {
+    return null
+  }
+
+  try {
+    const parsed = new URL(normalized)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return normalized
+    }
+  } catch {
+    return null
+  }
+
+  return null
+}
+
+export function getRocketDisplayName(rocket: Pick<CombinedRocket, 'full_name' | 'name'>): string {
+  return normalizeText(rocket.full_name) ?? normalizeText(rocket.name) ?? 'Unknown Rocket'
+}
+
+export function getRocketDisplayDescription(description: NullableText): string {
+  return normalizeText(description) ?? 'Description is not available.'
+}
+
+export function getRocketImageUrl(imageUrl: NullableText): string | null {
+  return normalizeHttpUrl(imageUrl)
+}
+
+export function getSafeExternalUrl(url: NullableText): string | null {
+  return normalizeHttpUrl(url)
+}
+
+export function formatRocketCountLabel(count: number): string {
+  return `${count} ${count === 1 ? 'Rocket' : 'Rockets'}`
+}
+
+export function formatFilteredRocketCountLabel(filteredCount: number, totalCount: number): string {
+  const noun = totalCount === 1 ? 'rocket' : 'rockets'
+  return `Showing ${filteredCount} of ${totalCount} ${noun}`
+}
+
 /**
  * Formats Launch Library 2 `launch_cost` using `Rp` as the default fallback currency prefix
  * because LL2 v2.2.0 does not return a currency field in the rocket payload.
  */
-export function formatLaunchCost(value: string | number | null | undefined): string {
+export function formatLaunchCost(value: string | NullableNumber): string {
   if (typeof value === 'number') {
-    if (!Number.isFinite(value) || value < 0) {
-      return 'Not available'
-    }
-    return `Rp ${numberFormatter.format(value)}`
+    return isValidNonNegativeNumber(value)
+      ? `Rp ${numberFormatter.format(value)}`
+      : NOT_AVAILABLE_LABEL
   }
 
   const normalized = normalizeText(value)
   if (!normalized) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
 
   if (/^\d+$/.test(normalized)) {
@@ -99,34 +115,33 @@ export function formatLaunchCost(value: string | number | null | undefined): str
 
   if (/^\d+\.\d+$/.test(normalized)) {
     const parsed = Number(normalized)
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return 'Not available'
-    }
-    return `Rp ${numberFormatter.format(parsed)}`
+    return isValidNonNegativeNumber(parsed)
+      ? `Rp ${numberFormatter.format(parsed)}`
+      : NOT_AVAILABLE_LABEL
   }
 
-  return 'Not available'
+  return NOT_AVAILABLE_LABEL
 }
 
-export function formatCountryCode(countryCode: string | null | undefined): string {
+export function formatCountryCode(countryCode: NullableText): string {
   const normalized = normalizeText(countryCode)
   if (!normalized) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
 
   const upper = normalized.toUpperCase()
   return COUNTRY_NAME_MAP[upper] ?? upper
 }
 
-export function formatMaidenFlight(value: string | null | undefined): string {
+export function formatMaidenFlight(value: NullableText): string {
   const normalized = normalizeText(value)
   if (!normalized) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
 
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized)
   if (!match) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
 
   const year = Number(match[1])
@@ -139,49 +154,34 @@ export function formatMaidenFlight(value: string | null | undefined): string {
     utcDate.getUTCMonth() !== month - 1 ||
     utcDate.getUTCDate() !== day
   ) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
 
   return maidenFlightFormatter.format(utcDate)
 }
 
-export function formatTextOrFallback(
-  value: string | null | undefined,
-  fallback = 'Not available',
-): string {
+export function formatTextOrFallback(value: NullableText, fallback = NOT_AVAILABLE_LABEL): string {
   return normalizeText(value) ?? fallback
 }
 
-export function formatCountValue(value: number | null | undefined): string {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    return 'Not available'
-  }
-  return numberFormatter.format(value)
+export function formatCountValue(value: NullableNumber): string {
+  return isValidNonNegativeNumber(value) ? numberFormatter.format(value) : NOT_AVAILABLE_LABEL
 }
 
-export function formatMetricValue(value: number | null | undefined, unit: string): string {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    return 'Not available'
-  }
-  return `${numberFormatter.format(value)} ${unit}`
+export function formatMetricValue(value: NullableNumber, unit: string): string {
+  const formatted = formatCountValue(value)
+  return formatted === NOT_AVAILABLE_LABEL ? NOT_AVAILABLE_LABEL : `${formatted} ${unit}`
 }
 
-export function formatStageRange(
-  minStage: number | null | undefined,
-  maxStage: number | null | undefined,
-): string {
-  const hasMin = typeof minStage === 'number' && Number.isFinite(minStage) && minStage > 0
-  const hasMax = typeof maxStage === 'number' && Number.isFinite(maxStage) && maxStage > 0
+export function formatStageRange(minStage: NullableNumber, maxStage: NullableNumber): string {
+  const hasMin = isValidNonNegativeNumber(minStage) && minStage > 0
+  const hasMax = isValidNonNegativeNumber(maxStage) && maxStage > 0
 
   if (!hasMin && !hasMax) {
-    return 'Not available'
+    return NOT_AVAILABLE_LABEL
   }
   if (hasMin && hasMax) {
     return minStage === maxStage ? `${minStage}` : `${minStage} – ${maxStage}`
   }
   return `${hasMin ? minStage : maxStage}`
-}
-
-export function getSafeExternalUrl(url: string | null | undefined): string | null {
-  return getRocketImageUrl(url)
 }

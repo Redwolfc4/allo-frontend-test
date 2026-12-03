@@ -1,0 +1,8 @@
+dist
+dist-ssr
+coverage
+node_modules
+bun.lock
+components.d.ts
+typed-router.d.ts
+*.md

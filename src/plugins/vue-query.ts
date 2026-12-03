@@ -20,4 +20,3 @@ export const vueQueryOptions: VueQueryPluginOptions = {
 }
 
 export { VueQueryPlugin }
-

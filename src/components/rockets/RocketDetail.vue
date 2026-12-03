@@ -63,7 +63,7 @@
         About This Rocket
       </h2>
       <p
-        class="text-body-1 text-secondary rocket-detail__description ma-0"
+        class="text-body-1 text-secondary text-justify rocket-detail__description ma-0"
         data-testid="detail-description"
       >
         {{ displayDescription }}
@@ -143,7 +143,7 @@
 
       <p
         v-if="manufacturerDescription"
-        class="text-body-2 text-secondary rocket-detail__description ma-0"
+        class="text-body-2 text-secondary text-justify rocket-detail__description ma-0"
       >
         {{ manufacturerDescription }}
       </p>

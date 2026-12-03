@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'bun:test'
 import {
   formatCountryCode,
+  formatCountValue,
   formatLaunchCost,
   formatMaidenFlight,
+  formatMetricValue,
   formatRocketCountLabel,
+  formatStageRange,
+  formatTextOrFallback,
   getRocketDisplayDescription,
   getRocketDisplayName,
   getRocketImageUrl,
+  getSafeExternalUrl,
 } from '../src/utils/rocket-formatters'
 
 describe('rocket-formatters', () => {
@@ -85,5 +90,26 @@ describe('rocket-formatters', () => {
     expect(formatMaidenFlight(undefined)).toBe('Not available')
     expect(formatMaidenFlight('')).toBe('Not available')
     expect(formatMaidenFlight('   ')).toBe('Not available')
+  })
+
+  it('formats numeric metrics, counts, stage ranges, text fallbacks, and safe external URLs', () => {
+    expect(formatMetricValue(22.25, 'm')).toBe('22.25 m')
+    expect(formatMetricValue(0, 'kg')).toBe('0 kg')
+    expect(formatMetricValue(null, 'kg')).toBe('Not available')
+    expect(formatMetricValue(-5, 'kg')).toBe('Not available')
+
+    expect(formatCountValue(5)).toBe('5')
+    expect(formatCountValue(0)).toBe('0')
+    expect(formatCountValue(null)).toBe('Not available')
+
+    expect(formatStageRange(2, 2)).toBe('2')
+    expect(formatStageRange(1, 2)).toBe('1 – 2')
+    expect(formatStageRange(null, null)).toBe('Not available')
+
+    expect(formatTextOrFallback('  SpaceX  ')).toBe('SpaceX')
+    expect(formatTextOrFallback('   ')).toBe('Not available')
+
+    expect(getSafeExternalUrl('https://www.spacex.com/')).toBe('https://www.spacex.com/')
+    expect(getSafeExternalUrl('javascript:alert(1)')).toBeNull()
   })
 })

@@ -33,10 +33,30 @@ const nullableStringSchema = z
   .nullish()
   .transform((value) => value ?? null)
 
+const optionalNullableStringSchema = z.string().nullable().optional()
+const optionalNullableNumberSchema = z.number().nullable().optional()
+const optionalNullableBooleanSchema = z.boolean().nullable().optional()
+
 const manufacturerSchema = z.object({
   id: z.number(),
   name: nullableStringSchema,
   country_code: nullableStringSchema,
+  abbrev: optionalNullableStringSchema,
+  type: optionalNullableStringSchema,
+  description: optionalNullableStringSchema,
+  administrator: optionalNullableStringSchema,
+  founding_year: optionalNullableStringSchema,
+  launchers: optionalNullableStringSchema,
+  spacecraft: optionalNullableStringSchema,
+  total_launch_count: optionalNullableNumberSchema,
+  successful_launches: optionalNullableNumberSchema,
+  failed_launches: optionalNullableNumberSchema,
+  pending_launches: optionalNullableNumberSchema,
+  attempted_landings: optionalNullableNumberSchema,
+  successful_landings: optionalNullableNumberSchema,
+  info_url: optionalNullableStringSchema,
+  wiki_url: optionalNullableStringSchema,
+  logo_url: optionalNullableStringSchema,
 })
 
 const rocketSchema = z.object({
@@ -48,6 +68,32 @@ const rocketSchema = z.object({
   launch_cost: nullableStringSchema,
   maiden_flight: nullableStringSchema,
   manufacturer: manufacturerSchema.nullish().transform((value) => value ?? null),
+  family: optionalNullableStringSchema,
+  variant: optionalNullableStringSchema,
+  alias: optionalNullableStringSchema,
+  active: optionalNullableBooleanSchema,
+  reusable: optionalNullableBooleanSchema,
+  min_stage: optionalNullableNumberSchema,
+  max_stage: optionalNullableNumberSchema,
+  length: optionalNullableNumberSchema,
+  diameter: optionalNullableNumberSchema,
+  launch_mass: optionalNullableNumberSchema,
+  leo_capacity: optionalNullableNumberSchema,
+  gto_capacity: optionalNullableNumberSchema,
+  to_thrust: optionalNullableNumberSchema,
+  apogee: optionalNullableNumberSchema,
+  vehicle_range: optionalNullableNumberSchema,
+  info_url: optionalNullableStringSchema,
+  wiki_url: optionalNullableStringSchema,
+  total_launch_count: optionalNullableNumberSchema,
+  consecutive_successful_launches: optionalNullableNumberSchema,
+  successful_launches: optionalNullableNumberSchema,
+  failed_launches: optionalNullableNumberSchema,
+  pending_launches: optionalNullableNumberSchema,
+  attempted_landings: optionalNullableNumberSchema,
+  successful_landings: optionalNullableNumberSchema,
+  failed_landings: optionalNullableNumberSchema,
+  consecutive_successful_landings: optionalNullableNumberSchema,
 })
 
 const rocketListResponseSchema = z.object({

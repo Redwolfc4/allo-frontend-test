@@ -23,6 +23,22 @@ export interface Manufacturer {
   id: number
   name: string | null
   country_code: string | null
+  abbrev?: string | null
+  type?: string | null
+  description?: string | null
+  administrator?: string | null
+  founding_year?: string | null
+  launchers?: string | null
+  spacecraft?: string | null
+  total_launch_count?: number | null
+  successful_launches?: number | null
+  failed_launches?: number | null
+  pending_launches?: number | null
+  attempted_landings?: number | null
+  successful_landings?: number | null
+  info_url?: string | null
+  wiki_url?: string | null
+  logo_url?: string | null
 }
 
 export interface Rocket {
@@ -34,6 +50,32 @@ export interface Rocket {
   launch_cost: string | null
   maiden_flight: string | null
   manufacturer: Manufacturer | null
+  family?: string | null
+  variant?: string | null
+  alias?: string | null
+  active?: boolean | null
+  reusable?: boolean | null
+  min_stage?: number | null
+  max_stage?: number | null
+  length?: number | null
+  diameter?: number | null
+  launch_mass?: number | null
+  leo_capacity?: number | null
+  gto_capacity?: number | null
+  to_thrust?: number | null
+  apogee?: number | null
+  vehicle_range?: number | null
+  info_url?: string | null
+  wiki_url?: string | null
+  total_launch_count?: number | null
+  consecutive_successful_launches?: number | null
+  successful_launches?: number | null
+  failed_launches?: number | null
+  pending_launches?: number | null
+  attempted_landings?: number | null
+  successful_landings?: number | null
+  failed_landings?: number | null
+  consecutive_successful_landings?: number | null
 }
 
 export interface RocketListResponse {

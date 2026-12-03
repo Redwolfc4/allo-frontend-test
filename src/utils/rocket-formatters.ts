@@ -144,3 +144,44 @@ export function formatMaidenFlight(value: string | null | undefined): string {
 
   return maidenFlightFormatter.format(utcDate)
 }
+
+export function formatTextOrFallback(
+  value: string | null | undefined,
+  fallback = 'Not available',
+): string {
+  return normalizeText(value) ?? fallback
+}
+
+export function formatCountValue(value: number | null | undefined): string {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return 'Not available'
+  }
+  return numberFormatter.format(value)
+}
+
+export function formatMetricValue(value: number | null | undefined, unit: string): string {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    return 'Not available'
+  }
+  return `${numberFormatter.format(value)} ${unit}`
+}
+
+export function formatStageRange(
+  minStage: number | null | undefined,
+  maxStage: number | null | undefined,
+): string {
+  const hasMin = typeof minStage === 'number' && Number.isFinite(minStage) && minStage > 0
+  const hasMax = typeof maxStage === 'number' && Number.isFinite(maxStage) && maxStage > 0
+
+  if (!hasMin && !hasMax) {
+    return 'Not available'
+  }
+  if (hasMin && hasMax) {
+    return minStage === maxStage ? `${minStage}` : `${minStage} – ${maxStage}`
+  }
+  return `${hasMin ? minStage : maxStage}`
+}
+
+export function getSafeExternalUrl(url: string | null | undefined): string | null {
+  return getRocketImageUrl(url)
+}

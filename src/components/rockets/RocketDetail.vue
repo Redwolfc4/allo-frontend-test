@@ -303,7 +303,6 @@ const manufacturerWikiUrl = computed(() => getSafeExternalUrl(props.rocket.manuf
 
 .rocket-detail__description {
   line-height: 1.7;
-  max-width: 72ch;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }

@@ -145,7 +145,10 @@ export function formatMaidenFlight(value: string | null | undefined): string {
   return maidenFlightFormatter.format(utcDate)
 }
 
-export function formatTextOrFallback(value: string | null | undefined, fallback = 'Not available'): string {
+export function formatTextOrFallback(
+  value: string | null | undefined,
+  fallback = 'Not available',
+): string {
   return normalizeText(value) ?? fallback
 }
 

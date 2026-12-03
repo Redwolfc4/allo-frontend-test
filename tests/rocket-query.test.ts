@@ -369,6 +369,105 @@ describe('Vue Query & Pinia rocket composables', () => {
     await flushMicrotasks()
     expect(requestedUrls.filter((u) => u.includes('/164/'))).toHaveLength(1)
   })
+
+  it('loads paginated rocket pages incrementally via fetchNextPage and stops when next is null', async () => {
+    const requestedOffsets: number[] = []
+    apiClient.defaults.adapter = async (config) => {
+      const offset = Number(config.params?.offset ?? 0)
+      requestedOffsets.push(offset)
+
+      if (offset === 0) {
+        return {
+          status: 200,
+          statusText: 'OK',
+          headers: new AxiosHeaders(),
+          config,
+          data: {
+            count: 3,
+            next: 'https://lldev.thespacedevs.com/2.2.0/config/launcher/?limit=2&manufacturer__name=SpaceX&mode=detailed&offset=2',
+            previous: null,
+            results: [makeRocket(133, 'Falcon 1'), makeRocket(164, 'Falcon 9')],
+          },
+        }
+      }
+
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        config,
+        data: {
+          count: 3,
+          next: null,
+          previous:
+            'https://lldev.thespacedevs.com/2.2.0/config/launcher/?limit=2&manufacturer__name=SpaceX&mode=detailed&offset=0',
+          results: [makeRocket(161, 'Falcon Heavy')],
+        },
+      }
+    }
+
+    const ctx = createTestContext()
+    cleanups.push(ctx.cleanup)
+
+    const rocketsQuery = ctx.run(() => useRockets())
+    await flushMicrotasks()
+
+    expect(requestedOffsets).toEqual([0])
+    expect(rocketsQuery.rockets.value.map((r) => r.id)).toEqual([133, 164])
+    expect(rocketsQuery.count.value).toBe(3)
+    expect(rocketsQuery.hasNextPage.value).toBe(true)
+
+    await rocketsQuery.fetchNextPage()
+    await flushMicrotasks()
+
+    expect(requestedOffsets).toEqual([0, 2])
+    expect(rocketsQuery.rockets.value.map((r) => r.id)).toEqual([133, 164, 161])
+    expect(rocketsQuery.hasNextPage.value).toBe(false)
+  })
+
+  it('preserves loaded rockets when fetchNextPage fails and exposes isFetchNextPageError', async () => {
+    apiClient.defaults.adapter = async (config) => {
+      const offset = Number(config.params?.offset ?? 0)
+      if (offset === 0) {
+        return {
+          status: 200,
+          statusText: 'OK',
+          headers: new AxiosHeaders(),
+          config,
+          data: {
+            count: 3,
+            next: 'https://lldev.thespacedevs.com/2.2.0/config/launcher/?offset=2',
+            previous: null,
+            results: [makeRocket(133, 'Falcon 1'), makeRocket(164, 'Falcon 9')],
+          },
+        }
+      }
+
+      throw new AxiosError('Server down', 'ERR_BAD_RESPONSE', config, undefined, {
+        status: 500,
+        statusText: 'Internal Server Error',
+        headers: new AxiosHeaders(),
+        config,
+        data: {},
+      })
+    }
+
+    const ctx = createTestContext()
+    cleanups.push(ctx.cleanup)
+
+    const rocketsQuery = ctx.run(() => useRockets())
+    await flushMicrotasks()
+
+    expect(rocketsQuery.rockets.value).toHaveLength(2)
+    expect(rocketsQuery.hasNextPage.value).toBe(true)
+
+    await rocketsQuery.fetchNextPage()
+    await flushMicrotasks()
+
+    expect(rocketsQuery.rockets.value.map((r) => r.id)).toEqual([133, 164])
+    expect(rocketsQuery.isFetchNextPageError.value).toBe(true)
+    expect(rocketsQuery.isError.value).toBe(true)
+  })
 })
 
 describe('Vue Router routes & navigation persistence', () => {

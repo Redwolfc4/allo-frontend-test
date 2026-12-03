@@ -3,7 +3,30 @@ import { apiClient, AppApiError } from '../lib/axios'
 import type { Rocket, RocketListResponse } from '../types/rocket.types'
 
 const SPACEX_MANUFACTURER_NAME = 'SpaceX'
-const ROCKET_LIST_LIMIT = 20
+export const DEFAULT_ROCKET_PAGE_LIMIT = 20
+
+export interface GetRocketsParams {
+  limit?: number
+  offset?: number
+  signal?: AbortSignal
+}
+
+export function parseNextOffset(nextUrl: string | null | undefined): number | undefined {
+  if (!nextUrl) {
+    return undefined
+  }
+
+  try {
+    const parsedUrl = new URL(nextUrl)
+    const rawOffset = parsedUrl.searchParams.get('offset')
+    if (rawOffset === null || !/^\d+$/.test(rawOffset)) {
+      return undefined
+    }
+    return Number(rawOffset)
+  } catch {
+    return undefined
+  }
+}
 
 const nullableStringSchema = z
   .string()
@@ -53,12 +76,22 @@ function parseRocketId(id: number | string): number {
   })
 }
 
-export async function getRockets(signal?: AbortSignal): Promise<RocketListResponse> {
+export async function getRockets(
+  paramsOrSignal?: GetRocketsParams | AbortSignal,
+): Promise<RocketListResponse> {
+  const params: GetRocketsParams =
+    paramsOrSignal instanceof AbortSignal ? { signal: paramsOrSignal } : (paramsOrSignal ?? {})
+
+  const limit = params.limit ?? DEFAULT_ROCKET_PAGE_LIMIT
+  const offset = params.offset ?? 0
+  const signal = params.signal
+
   const response = await apiClient.get<unknown>('/config/launcher/', {
     params: {
       manufacturer__name: SPACEX_MANUFACTURER_NAME,
       mode: 'detailed',
-      limit: ROCKET_LIST_LIMIT,
+      limit,
+      offset,
     },
     signal,
   })

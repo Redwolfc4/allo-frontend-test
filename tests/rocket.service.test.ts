@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { apiClient, AppApiError, isAppApiError, normalizeApiError } from '../src/lib/axios'
-import { getRocketById, getRockets } from '../src/services/rocket.service'
+import {
+  DEFAULT_ROCKET_PAGE_LIMIT,
+  getRocketById,
+  getRockets,
+  parseNextOffset,
+} from '../src/services/rocket.service'
 
 const originalAdapter = apiClient.defaults.adapter
 
@@ -78,7 +83,8 @@ describe('rocket.service', () => {
     expect(capturedConfig?.params).toEqual({
       manufacturer__name: 'SpaceX',
       mode: 'detailed',
-      limit: 20,
+      limit: DEFAULT_ROCKET_PAGE_LIMIT,
+      offset: 0,
     })
     expect(capturedConfig?.headers?.get('Authorization')).toBeUndefined()
     expect(result.count).toBe(1)
@@ -368,5 +374,51 @@ describe('rocket.service', () => {
     const nonError = normalizeApiError('unexpected string error')
     expect(nonError.code).toBe('UNKNOWN_ERROR')
     expect(nonError.status).toBeNull()
+  })
+
+  it('forwards custom limit, offset, and signal for paginated rocket list requests', async () => {
+    let capturedConfig: InternalAxiosRequestConfig | undefined
+    const controller = new AbortController()
+
+    setMockAdapter(async (config) => {
+      capturedConfig = config
+      return {
+        status: 200,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        config,
+        data: {
+          count: 13,
+          next: 'https://lldev.thespacedevs.com/2.2.0/config/launcher/?limit=6&manufacturer__name=SpaceX&mode=detailed&offset=12',
+          previous:
+            'https://lldev.thespacedevs.com/2.2.0/config/launcher/?limit=6&manufacturer__name=SpaceX&mode=detailed',
+          results: [],
+        },
+      }
+    })
+
+    await getRockets({ limit: 4, offset: 8, signal: controller.signal })
+
+    expect(capturedConfig?.params).toEqual({
+      manufacturer__name: 'SpaceX',
+      mode: 'detailed',
+      limit: 4,
+      offset: 8,
+    })
+    expect(capturedConfig?.signal).toBe(controller.signal)
+  })
+
+  it('parses next pagination offset safely from API next URLs', () => {
+    expect(
+      parseNextOffset(
+        'https://lldev.thespacedevs.com/2.2.0/config/launcher/?limit=6&manufacturer__name=SpaceX&mode=detailed&offset=6',
+      ),
+    ).toBe(6)
+    expect(parseNextOffset('https://example.com/api?offset=0')).toBe(0)
+    expect(parseNextOffset(null)).toBeUndefined()
+    expect(parseNextOffset('')).toBeUndefined()
+    expect(parseNextOffset('not-a-valid-url')).toBeUndefined()
+    expect(parseNextOffset('https://example.com/api?offset=-5')).toBeUndefined()
+    expect(parseNextOffset('https://example.com/api?offset=abc')).toBeUndefined()
   })
 })
